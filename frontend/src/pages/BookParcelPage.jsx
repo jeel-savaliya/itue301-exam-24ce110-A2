@@ -7,7 +7,27 @@ export default function BookParcelPage(){
   const [hubs,setHubs]=useState([]),[hub,setHub]=useState(''),[city,setCity]=useState(''),[weight,setWeight]=useState(''),[service,setService]=useState('standard'),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const estimate=Math.round((50+20*Number(weight))*(service==='express'?1.5:1));
   useEffect(()=>{api('/hubs').then(setHubs).catch(e=>setMessage(e.message)).finally(()=>setLoading(false));},[]);
-  async function book(e){e.preventDefault();setBusy(true);setMessage('');try{
+  async function book(e){e.preventDefault()
+    if (!hub) {
+  setMessage("Please select an origin hub");
+  return;
+}
+
+if (!city.trim()) {
+  setMessage("Destination city is required");
+  return;
+}
+
+if (!weight || !Number.isFinite(Number(weight)) ||
+    Number(weight) < 0.1 || Number(weight) > 30) {
+  setMessage("Weight must be between 0.1 and 30 kg");
+  return;
+}
+
+if (!["standard", "express"].includes(service)) {
+  setMessage("Invalid service type");
+  return;
+};setBusy(true);setMessage('');try{
     const p=await api('/parcels',{method:'POST',token,body:{originHubId:hub,destinationCity:city,weightKg:Number(weight),serviceType:service}});
     setMessage('Booked! Tracking ID: '+p.trackingId);
   }catch(e){if(e.status===401){logout();navigate('/');}else setMessage(e.message);}finally{setBusy(false);}}

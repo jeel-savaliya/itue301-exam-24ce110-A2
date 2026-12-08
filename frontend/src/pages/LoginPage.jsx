@@ -6,7 +6,26 @@ export default function LoginPage(){
   const [register,setRegister]=useState(false),[form,setForm]=useState({name:'',email:'',password:'',phone:''}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const {login}=useAuth(),navigate=useNavigate();
   const field=(key,type='text',required=true)=><label>{key}<input type={type} required={required} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>;
-  async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{
+  async function submit(e){e.preventDefault()
+    if (register && !form.name.trim()) {
+  setMessage("Name is required");
+  return;
+}
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+  setMessage("Enter a valid email address");
+  return;
+}
+
+if (form.password.length < 6) {
+  setMessage("Password must contain at least 6 characters");
+  return;
+}
+
+if (register && form.phone && !/^[0-9]{10}$/.test(form.phone)) {
+  setMessage("Phone number must contain exactly 10 digits");
+  return;
+};setBusy(true);setMessage('');try{
     if(register){await api('/auth/register',{method:'POST',body:form});setRegister(false);setMessage('Registration successful. Please log in.');}
     else {const data=await api('/auth/login',{method:'POST',body:{email:form.email,password:form.password}});login(data);navigate(data.role==='agent'?'/agent':'/book');}
   }catch(e){setMessage(e.message);}finally{setBusy(false);}}
